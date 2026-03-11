@@ -1,0 +1,26 @@
+---
+- name: Clone lighthouse repo
+  ansible.builtin.git:
+    repo: "https://github.com/VKCOM/lighthouse.git"
+    dest: /var/www/lighthouse
+    version: master
+    force: yes
+- name: Configuration Nginx
+  ansible.builtin.template:
+    src: lighthouse.nginx.j2
+    dest: /etc/nginx/sites-available/lighthouse.conf
+- name: Enable site
+  file:
+    src: /etc/nginx/sites-available/lighthouse.conf
+    dest: /etc/nginx/sites-enabled/lighthouse.conf
+    state: link
+
+- name: Remove default nginx config
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+- name: Remove default nginx config
+  file:
+    path: /etc/nginx/sites-available/default
+    state: absent
+  notify: Restart Nginx
